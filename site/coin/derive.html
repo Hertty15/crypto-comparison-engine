@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derive (DRV) — Price &amp; Stats</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root { --bg:#0d1117; --text:#c9d1d9; --accent:#58a6ff; --border:#30363d;
+          --green:#3fb950; --red:#f85149; --card:#161b22; }
+  * { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,
+         BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+         margin:0; padding:0; line-height:1.5; }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:20px; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  h1 { font-size:1.8rem; margin-bottom:0.25rem; }
+  .timestamp { color:#8b949e; font-size:0.9rem; margin-bottom:1rem; }
+  #searchInput { width:100%; padding:10px 12px; margin:12px 0 16px;
+    background:var(--card); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-size:1rem; }
+  #searchInput::placeholder { color:#8b949e; }
+  .table-wrapper { overflow-x:auto; border:1px solid var(--border);
+    border-radius:8px; }
+  table { width:100%; border-collapse:collapse; min-width:720px;
+    background:var(--card); }
+  th, td { padding:12px 14px; text-align:right; border-bottom:1px solid var(--border);
+    white-space:nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  th { background:#0d1117; cursor:pointer; user-select:none; }
+  th.sortable:hover { color:var(--accent); }
+  th .arrow { color:var(--accent); font-size:0.8em; }
+  tbody tr:hover { background:#1c2128; }
+  .coin-cell { display:flex; align-items:center; gap:10px; }
+  .coin-cell img { width:24px; height:24px; border-radius:50%; }
+  .positive { color:var(--green); }
+  .negative { color:var(--red); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:12px; margin:20px 0; }
+  .stat-card { background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:14px 16px; }
+  .stat-card .label { font-size:0.8rem; color:#8b949e;
+    text-transform:uppercase; letter-spacing:0.05em; }
+  .stat-card .value { font-size:1.25rem; font-weight:600; margin-top:4px; }
+  .coin-header { display:flex; align-items:center; gap:14px; margin-top:10px; }
+  .coin-header img { width:48px; height:48px; border-radius:50%; }
+  .chart-container { background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:16px; margin:20px 0; }
+  .back-link { display:inline-block; margin:10px 0; }
+  .ad { margin:32px 0 8px; padding:24px; text-align:center;
+    border:1px dashed var(--border); border-radius:8px; color:#8b949e;
+    background:var(--card); font-size:0.9rem; letter-spacing:0.05em; }
+  canvas { width:100% !important; max-height:400px; }
+
+</style>
+</head>
+<body>
+<header>
+  <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+  <div class="coin-header">
+    <img src="https://coin-images.coingecko.com/coins/images/52889/large/Token_Logo.png?1734601695" alt="Derive logo">
+    <div>
+      <h1 style="margin:0">Derive (DRV)</h1>
+      <div style="color:#8b949e">Rank #100 &middot; ID: derive</div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat-card"><div class="label">Current Price</div><div class="value">$0.4289</div></div>
+    <div class="stat-card"><div class="label">Market Cap</div><div class="value">$456,068,188.00</div></div>
+    <div class="stat-card"><div class="label">24h High</div><div class="value">$0.44</div></div>
+    <div class="stat-card"><div class="label">24h Low</div><div class="value">$0.40</div></div>
+    <div class="stat-card"><div class="label">24h Change</div><div class="value positive">+1.73%</div></div>
+    <div class="stat-card"><div class="label">7d Change</div><div class="value positive">+36.28%</div></div>
+  </div>
+  <div class="chart-container">
+    <h2 style="margin-top:0">7-Day Price Chart (USD)</h2>
+    <canvas id="priceChart"></canvas>
+  </div>
+</main>
+<footer>
+  <div class="ad">Advertisement</div>
+</footer>
+<script>
+  const prices = [0.31637609642190706, 0.3218822809779382, 0.3257040437793598, 0.33216729706328546, 0.333187629298238, 0.3307529450319394, 0.3372273030350673, 0.3335780484730803, 0.33862340695792653, 0.34446389496866053, 0.34086660543623115, 0.3352979430914205, 0.3337385972506804, 0.3261655093967524, 0.3244370695445802, 0.3280660197817699, 0.33056506093119786, 0.34320212905219005, 0.35132423535042323, 0.3562459380707762, 0.35416723009415507, 0.35385991120921156, 0.35205776517363446, 0.358295054213835, 0.3594823400955781, 0.3582862614917959, 0.362255864993163, 0.36914394596901273, 0.362983290479226, 0.3662344380710764, 0.3565142969332754, 0.3527046211133408, 0.3591043415882881, 0.3598198677156176, 0.35706592443247404, 0.35928819770230713, 0.36298700142056556, 0.3637921284584446, 0.3604497590224783, 0.3629980892405476, 0.368722443023158, 0.3752216838389731, 0.39468450128181465, 0.38614134456947674, 0.38874659408838713, 0.39104761487581424, 0.38916156061256457, 0.3894321871967294, 0.38127904104019544, 0.3783261342397646, 0.3834769693364479, 0.3767184590896464, 0.380184126321614, 0.3792858525042416, 0.3777810670034961, 0.37670614773843586, 0.3822943168561211, 0.38639104712020034, 0.38687878737387, 0.38525642973841334, 0.3787937683009568, 0.37864055363558935, 0.3627207634756366, 0.36502123875011666, 0.36490671976902106, 0.3619607860568346, 0.362556075130943, 0.3664628630120674, 0.3645562599453954, 0.3650842391171723, 0.3617476130521318, 0.3623817030253688, 0.36403978463829556, 0.3634076621439194, 0.36304006851073806, 0.35994986579659294, 0.3531201236682346, 0.352646134413022, 0.3534146072545528, 0.3582542086741283, 0.35445413854061214, 0.3509322705762549, 0.3497778391311749, 0.35169006071449826, 0.3537879161060372, 0.35395724060906936, 0.3537312547823823, 0.3522339045374076, 0.3502461845412787, 0.34780664775358816, 0.3437230358222928, 0.3421257505979421, 0.34176737601181645, 0.3427682615476602, 0.344266679100641, 0.3454157990500308, 0.347245667170765, 0.34732696837984384, 0.34493056136432354, 0.345488115992126, 0.3480073824476198, 0.3475022388036426, 0.34787631934660296, 0.34919333692142845, 0.34440347684502576, 0.34420338065376865, 0.34110479055015586, 0.3428494835193285, 0.34330653868106964, 0.3471518585497215, 0.35278743568391996, 0.3617402131095679, 0.36380745865794745, 0.36515988676580113, 0.3709777559287247, 0.3736992391812388, 0.3761295829003145, 0.36812063853039384, 0.3646514588535352, 0.370557430739213, 0.3644381272998387, 0.364816951148669, 0.3686918683427712, 0.3719153918220966, 0.37289057980694806, 0.3722915783917005, 0.37560582985975843, 0.37096449659713937, 0.3701467428228699, 0.3693759990582606, 0.3732336799772926, 0.37335241106389955, 0.37796856699164505, 0.381300228078372, 0.38326965384792266, 0.37389953717482316, 0.37312096328260913, 0.37174505584625683, 0.3686970722083565, 0.3660520211108279, 0.3644049156190418, 0.38042889445094163, 0.4057980933901309, 0.4117281400604366, 0.41926587475392885, 0.4265712142931028, 0.42578968120817023, 0.41902200198798634, 0.4225468642324573, 0.41626763467897954, 0.41613293412497304, 0.4101864028363949, 0.40689094669322057, 0.40577287934391637, 0.4067141512672142, 0.41933964869791424, 0.4176271262513896, 0.4101464776951886, 0.41243239828674055, 0.4020315736350343, 0.40088601679540165, 0.40601687492953104, 0.4076794648110264, 0.4105424670068862, 0.41665341093692465, 0.41945829622899267, 0.4160122274842767, 0.41768759333138544];
+  const labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167];
+  const ctx = document.getElementById('priceChart').getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+  gradient.addColorStop(0, 'rgba(88,166,255,0.45)');
+  gradient.addColorStop(1, 'rgba(88,166,255,0.0)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Derive 7d price (USD)',
+        data: prices,
+        borderColor: '#58a6ff',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.25,
+        pointRadius: 0,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#c9d1d9' } } },
+      scales: {
+        x: { ticks: { color: '#8b949e', maxTicksLimit: 8 }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
