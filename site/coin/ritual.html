@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ritual (RITUAL) — Price &amp; Stats</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root { --bg:#0d1117; --text:#c9d1d9; --accent:#58a6ff; --border:#30363d;
+          --green:#3fb950; --red:#f85149; --card:#161b22; }
+  * { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,
+         BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+         margin:0; padding:0; line-height:1.5; }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:20px; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  h1 { font-size:1.8rem; margin-bottom:0.25rem; }
+  .timestamp { color:#8b949e; font-size:0.9rem; margin-bottom:1rem; }
+  #searchInput { width:100%; padding:10px 12px; margin:12px 0 16px;
+    background:var(--card); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-size:1rem; }
+  #searchInput::placeholder { color:#8b949e; }
+  .table-wrapper { overflow-x:auto; border:1px solid var(--border);
+    border-radius:8px; }
+  table { width:100%; border-collapse:collapse; min-width:720px;
+    background:var(--card); }
+  th, td { padding:12px 14px; text-align:right; border-bottom:1px solid var(--border);
+    white-space:nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  th { background:#0d1117; cursor:pointer; user-select:none; }
+  th.sortable:hover { color:var(--accent); }
+  th .arrow { color:var(--accent); font-size:0.8em; }
+  tbody tr:hover { background:#1c2128; }
+  .coin-cell { display:flex; align-items:center; gap:10px; }
+  .coin-cell img { width:24px; height:24px; border-radius:50%; }
+  .positive { color:var(--green); }
+  .negative { color:var(--red); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:12px; margin:20px 0; }
+  .stat-card { background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:14px 16px; }
+  .stat-card .label { font-size:0.8rem; color:#8b949e;
+    text-transform:uppercase; letter-spacing:0.05em; }
+  .stat-card .value { font-size:1.25rem; font-weight:600; margin-top:4px; }
+  .coin-header { display:flex; align-items:center; gap:14px; margin-top:10px; }
+  .coin-header img { width:48px; height:48px; border-radius:50%; }
+  .chart-container { background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:16px; margin:20px 0; }
+  .back-link { display:inline-block; margin:10px 0; }
+  .ad { margin:32px 0 8px; padding:24px; text-align:center;
+    border:1px dashed var(--border); border-radius:8px; color:#8b949e;
+    background:var(--card); font-size:0.9rem; letter-spacing:0.05em; }
+  canvas { width:100% !important; max-height:400px; }
+
+</style>
+</head>
+<body>
+<header>
+  <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+  <div class="coin-header">
+    <img src="https://coin-images.coingecko.com/coins/images/102179818/large/ritual.jpg?1793166091" alt="Ritual logo">
+    <div>
+      <h1 style="margin:0">Ritual (RITUAL)</h1>
+      <div style="color:#8b949e">Rank #99 &middot; ID: ritual</div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat-card"><div class="label">Current Price</div><div class="value">$0.2620</div></div>
+    <div class="stat-card"><div class="label">Market Cap</div><div class="value">$469,447,393.00</div></div>
+    <div class="stat-card"><div class="label">24h High</div><div class="value">$0.42</div></div>
+    <div class="stat-card"><div class="label">24h Low</div><div class="value">$0.13</div></div>
+    <div class="stat-card"><div class="label">24h Change</div><div class="value positive">+129.12%</div></div>
+    <div class="stat-card"><div class="label">7d Change</div><div class="value positive">+749.22%</div></div>
+  </div>
+  <div class="chart-container">
+    <h2 style="margin-top:0">7-Day Price Chart (USD)</h2>
+    <canvas id="priceChart"></canvas>
+  </div>
+</main>
+<footer>
+  <div class="ad">Advertisement</div>
+</footer>
+<script>
+  const prices = [0.028739118410949987, 0.028722230818613043, 0.028603271309453525, 0.028654981043368204, 0.028458759529577025, 0.028438880144884965, 0.027883108241704927, 0.027066427981742306, 0.02661090951233487, 0.026274450571419417, 0.026598942637466715, 0.025930185024006947, 0.02712060267133407, 0.02671174732512612, 0.02728817343180324, 0.027419614127372684, 0.02756785219486285, 0.02695579743727165, 0.027126223679559056, 0.02678843811998142, 0.027217924318825082, 0.027372486039959877, 0.027344732571580013, 0.02696848582862959, 0.027058313857217613, 0.027096256366752447, 0.02688280201285672, 0.02695473715827263, 0.026852230128230074, 0.026817174959231086, 0.026775252375152166, 0.026525981458166356, 0.026874458671741874, 0.02629371367488425, 0.026576338498072997, 0.02653301063511334, 0.026539754011242447, 0.02650357624397518, 0.026591237525086627, 0.026487760491893473, 0.02604086745068586, 0.02610017440674845, 0.025960999063927938, 0.026100766471764514, 0.026098043715874455, 0.026212871989645635, 0.02544635000691952, 0.02543220518344494, 0.024661604095386657, 0.024533678467810717, 0.02409876057581067, 0.023968742055929786, 0.024170093309869797, 0.023630391673837202, 0.0229055601587529, 0.02280688876376913, 0.022798430239323507, 0.022389696263609787, 0.02245927595716637, 0.02312711107654499, 0.022756117396038, 0.021833799807032987, 0.02180842611103418, 0.021682941416230523, 0.02185600388629621, 0.021753313098614353, 0.02200783001191562, 0.022334499514271296, 0.022265386454358226, 0.022246898674347478, 0.0221720691962723, 0.020852634858625388, 0.02113670213724066, 0.020456881427783322, 0.020759551974082656, 0.020442521425827174, 0.02190645256200554, 0.021273608833934757, 0.02171237070639605, 0.02179777968014124, 0.022038567266699994, 0.021800522143040523, 0.02155948776990296, 0.02263312062822884, 0.022777753258473258, 0.028820184099129145, 0.026828910918924913, 0.026033454731940887, 0.025617931675905398, 0.024658679079619352, 0.02614008150717676, 0.02487281074144595, 0.024244740067305263, 0.024732077992092684, 0.025226990643319385, 0.02547119854571333, 0.02565630886854992, 0.024931597530764432, 0.02459962712123236, 0.024379683067988774, 0.024502230336510205, 0.02453634095370106, 0.02434800375106761, 0.024638585361779767, 0.024280388483301166, 0.024236797854029282, 0.023413714335970573, 0.023003471378078524, 0.023100455404713376, 0.022966371864221975, 0.022735301333707207, 0.022907794962005793, 0.02323263076078826, 0.02332532120472216, 0.023362147276586556, 0.023849977757973064, 0.023422725216079625, 0.023648632274648144, 0.023186240024250137, 0.02310179066145919, 0.023188405179605628, 0.022981110078428058, 0.02324186318185416, 0.023103663109625545, 0.023274945475432622, 0.023279420157101254, 0.023470321063158703, 0.023680180398128376, 0.023627474503942883, 0.023277390581737757, 0.02354275656839497, 0.023607797051912554, 0.02338010250090302, 0.02310162259216873, 0.023303825714393225, 0.022857132022545537, 0.02287853244810378, 0.022994148577070463, 0.02279123987420389, 0.02276980110552427, 0.022760162159203016, 0.021862861755455505, 0.019675462441604747, 0.05982383517087953, 0.0855615897521825, 0.1369752848833263, 0.16663316089700903, 0.41865834712699246, 0.30068752923355774, 0.2678495790911594, 0.2078658584792064, 0.2506609097013686, 0.2558594142557752, 0.269288511096466, 0.2523443427461122, 0.2212517891460954, 0.23381458104296277, 0.22692854849941557, 0.22187064272754975, 0.24692683301568918, 0.26113550855252954, 0.2519464757263876, 0.2588920079603474, 0.26738972006536593, 0.279397924090478, 0.2813716690050098, 0.27709724678928394, 0.2736524933233946];
+  const labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167];
+  const ctx = document.getElementById('priceChart').getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+  gradient.addColorStop(0, 'rgba(88,166,255,0.45)');
+  gradient.addColorStop(1, 'rgba(88,166,255,0.0)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Ritual 7d price (USD)',
+        data: prices,
+        borderColor: '#58a6ff',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.25,
+        pointRadius: 0,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#c9d1d9' } } },
+      scales: {
+        x: { ticks: { color: '#8b949e', maxTicksLimit: 8 }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
